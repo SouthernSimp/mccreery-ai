@@ -12,10 +12,9 @@
     "export:pages": "npm run build && node scripts/export-pages.mjs"
   },
   "dependencies": {
-    "@vitejs/plugin-react": "5.0.4",
-    "vite": "6.4.2",
-    "react": "19.2.0",
-    "react-dom": "19.2.0"
-  },
-  "devDependencies": {}
+    "gsap": "3.12.5",
+    "lenis": "1.1.13",
+    "three": "0.149.0",
+    "vite": "6.4.2"
+  }
 }
