@@ -3,318 +3,124 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#07090f" />
+    <meta name="theme-color" content="#05070d" />
     <link rel="canonical" href="https://mccreery.ai/" />
-    <link rel="icon" type="image/png" href="/assets/osat-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/assets/mark.svg" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://mccreery.ai/" />
-    <meta property="og:title" content="McCreery.ai | OSAT. Your thoughts. Connected." />
-    <meta property="og:description" content="Meet OSAT, a Mac workspace for capturing ideas, connecting notes, and thinking with local AI. In development by McCreery.ai." />
-    <meta property="og:image" content="https://mccreery.ai/assets/osat-sky-retina.webp" />
+    <meta property="og:title" content="McCreery.ai | AI and software for small businesses" />
+    <meta property="og:description" content="Nate McCreery builds AI assistants, automations, and small apps that take the busywork off your plate. For small businesses and busy people. Based in Fort Worth, Texas." />
+    <meta property="og:image" content="https://mccreery.ai/assets/og-home.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <title>McCreery.ai | OSAT. Your thoughts. Connected.</title>
-    <meta name="description" content="Meet OSAT, a Mac workspace for capturing ideas, connecting notes, and thinking with local AI. In development by Nate McCreery, who also builds custom software and automation." />
+    <title>McCreery.ai | AI and software for small businesses</title>
+    <meta name="description" content="Nate McCreery builds AI assistants, automations, and small apps that take the busywork off your plate. For small businesses and busy people. Based in Fort Worth, Texas." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600&family=Funnel+Sans:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@300..800&family=Funnel+Sans:wght@300..800&family=Geist+Mono:wght@400;500&display=swap" />
     <script type="module" src="/src/main.js"></script>
   </head>
   <body>
+<canvas id="sky" aria-hidden="true"></canvas>
+
 <div id="loader" aria-hidden="true">
-  <div class="half top"></div><div class="half bot"></div>
-  <div class="mark">
-    <svg viewBox="-150 -150 300 300">
-      <defs>
-        <clipPath id="above"><rect x="-150" y="-150" width="300" height="150"/></clipPath>
-        <radialGradient id="sg" cx=".42" cy=".38"><stop offset="0" stop-color="#ffd8b0"/><stop offset=".5" stop-color="#ff6a2b"/><stop offset="1" stop-color="#b8380c"/></radialGradient>
-      </defs>
-      <g class="ld-rings" fill="none" stroke="rgba(236,233,226,.18)" transform="translate(0 -30)">
-        <circle r="70"/><circle r="104"/><circle r="140"/>
-      </g>
-      <g clip-path="url(#above)"><circle class="ld-sun" r="42" cy="-30" fill="url(#sg)"/></g>
-      <line class="ld-line" x1="-150" x2="150" y1="0" y2="0" stroke="#ece9e2" stroke-width="1.5"/>
-    </svg>
-  </div>
-  <p class="cap mono">Setting the sky</p>
-  <div class="count"><span id="ld-n">00</span></div>
-  <div class="word" aria-hidden="true"></div>
+  <svg viewBox="-150 -110 300 150">
+    <defs><clipPath id="up"><rect x="-150" y="-150" width="300" height="150"/></clipPath>
+      <radialGradient id="sg" cx=".42" cy=".38"><stop offset="0" stop-color="#ffd8b0"/><stop offset=".5" stop-color="#ff6a2b"/><stop offset="1" stop-color="#b8380c"/></radialGradient></defs>
+    <g class="rings"><circle class="ring" r="62"/><circle class="ring" r="88"/><circle class="ring" r="114"/></g>
+    <g clip-path="url(#up)"><circle class="lsun" cy="0" r="40" fill="url(#sg)"/></g>
+    <line class="hz" x1="-150" x2="150" y1="0" y2="0"/>
+  </svg>
+  <span class="cap mono">Collecting the loose ends</span>
+  <span class="n" id="ldn">00</span>
 </div>
-<div class="grain" aria-hidden="true"></div>
-<div class="glow" aria-hidden="true"></div>
+<div class="cursor" aria-hidden="true"></div>
 
-<a class="skip" href="#osat">Skip to content</a>
-<header class="top" id="top">
-  <div class="wrap">
-    <a class="brand" href="#home"><img src="/assets/osat-icon.png" alt="">McCreery.ai</a>
-    <nav aria-label="Main navigation">
-      <a href="#osat">OSAT</a><a href="#privacy">Privacy</a><a href="#services">Services</a><a href="#work">Work</a>
-      <a class="btn btn-light btn-sm mag" href="#brief">Start a project <img class="icon" src="/assets/icons/ArrowUpRight.svg" alt=""></a>
-    </nav>
-  </div>
-</header>
+<a class="skip" href="#services">Skip to content</a>
+<header class="nav"><div class="wrap">
+  <a class="logo" href="#top"><svg viewBox="-30 -30 60 36" aria-hidden="true"><clipPath id="lu"><rect x="-30" y="-30" width="60" height="30"/></clipPath><circle r="13" fill="#ff6a2b" clip-path="url(#lu)"/><line x1="-30" x2="30" stroke="#ece9e2" stroke-width="2.5"/></svg>McCreery.ai</a>
+  <nav aria-label="Main navigation"><a href="#services">Services</a><a href="#work">Work</a><a href="#process">How it works</a><a class="btn" href="#brief">Start a project <span class="arr">→</span></a></nav>
+</div></header>
 
-<main>
-  <div class="hero" id="home">
-    <div class="stage" id="stage">
-      <canvas class="stars" id="stars" aria-hidden="true"></canvas>
-      <div class="sun" aria-hidden="true"></div>
-      <div class="haze" aria-hidden="true"></div>
-      <canvas id="thoughts" aria-hidden="true"></canvas>
-      <svg class="ridge r1" data-ridge="0" viewBox="0 0 1600 400" preserveAspectRatio="none" aria-hidden="true"><path/></svg>
-      <svg class="ridge r2" data-ridge="1" viewBox="0 0 1600 400" preserveAspectRatio="none" aria-hidden="true"><path/></svg>
-      <svg class="ridge r3" data-ridge="2" viewBox="0 0 1600 400" preserveAspectRatio="none" aria-hidden="true"><path/></svg>
-
-      <div class="hero-inner">
-        <div class="headline" id="headline">
-          <span class="pill hl-in"><img src="/assets/osat-icon.png" alt=""><b>OSAT</b> <span class="opt">A workspace for your Mac</span> <span class="dot" aria-hidden="true"></span> In development</span>
-          <h1><span class="ln"><span>Your thoughts.</span></span><span class="ln"><span class="dimw">Connected.</span></span></h1>
-          <p class="lede hl-in">A private workspace for your Mac. Built to work offline.</p>
-          <div class="cta-row hl-in">
-            <button class="btn btn-light mag" id="play" type="button"><img class="icon" src="/assets/icons/Play.svg" alt="">Watch demo</button>
-            <a class="btn btn-ghost mag" href="#osat">Explore OSAT <img class="icon" src="/assets/icons/ArrowRight.svg" alt=""></a>
-          </div>
-        </div>
-
-        <div class="chap" data-a=".17" data-b=".39"><p class="mono"><i></i>Capture<i></i></p><h2>It starts with<br><span>a little thought.</span></h2></div>
-        <div class="chap" data-a=".41" data-b=".61"><p class="mono"><i></i>Local AI<i></i></p><h2>Ask what<br><span>you already know.</span></h2></div>
-        <div class="chap" data-a=".63" data-b=".81"><p class="mono"><i></i>Sky<i></i></p><h2>Your thoughts.<br><span>Connected.</span></h2></div>
-        <div class="chap" data-a=".83" data-b="9"><p class="mono"><i></i>Offline<i></i></p><h2>On your Mac.<br><span>Built to work offline.</span></h2><p class="sub">Local AI works offline after the initial model setup.</p></div>
-
-        <div class="osat-wrap" id="cardwrap">
-          <div class="osat">
-            <div class="osat-head"><img src="/assets/osat-icon.png" alt=""><b>OSAT</b><span class="offline-chip" id="offline-chip"><img class="icon" src="/assets/icons/WifiSlash.svg" alt=""><span>Offline · nothing leaves OSAT</span></span></div>
-            <p class="greet" id="greet">Good evening.</p>
-            <form class="capture" id="capture-form">
-              <label class="vh" for="thought">A thought to capture</label>
-              <input id="thought" maxlength="80" placeholder="Write it down, find it, or ask…" autocomplete="off">
-              <button aria-label="Save as a sticky"><img src="/assets/icons/ArrowRight.svg" alt=""></button>
-            </form>
-            <ul class="rows" id="rows">
-              <li class="on"><img class="icon" src="/assets/icons/NotePencil.svg" alt="">Save as a sticky<kbd>↵</kbd></li>
-              <li><img class="icon" src="/assets/icons/Sparkle.svg" alt="">Set up the AI <small>It runs on this Mac, nothing leaves it</small><kbd>⌘↵</kbd></li>
-              <li><img class="icon" src="/assets/icons/Check.svg" alt="">Add as a next step<kbd>⌥↵</kbd></li>
-            </ul>
-            <div class="auto-sticky" id="auto-sticky" aria-hidden="true">Confirm the client logo arrives<small>Saved as a sticky</small></div>
-            <div class="answer" id="answer" aria-hidden="true">
-              <p class="q">What does Northstar need before design starts?<span>From your notes · <b>Northstar client brief</b></span></p>
-              <p class="a"><img src="/assets/icons/Sparkle.svg" alt="">The Northstar launch needs the client to supply the logo before design starts.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <svg class="ridge r4" data-ridge="3" viewBox="0 0 1600 400" preserveAspectRatio="none" aria-hidden="true"><path/></svg>
-      <div class="fog" aria-hidden="true"></div>
-      <div class="hero-rail" aria-hidden="true"><span>Capture</span><span>Local AI</span><span>Sky</span><span>Offline</span></div>
-      <div class="scroll-hint mono" aria-hidden="true">Scroll</div>
-      <div class="sky-clock"><button type="button" id="clock"><i aria-hidden="true"></i><span id="clock-label">Light: evening</span></button></div>
-      <p class="vh" role="status" aria-live="polite" id="saved-msg"></p>
-    </div>
-  </div>
-
-  <section class="statement pad" id="osat">
+<main id="top">
+  <section class="s hero" data-shape="chaos">
     <div class="wrap">
-      <span class="tag">OSAT · For Mac · In development</span>
-      <p class="words" id="words">OSAT is a private workspace that lives on your Mac. Catch a <span class="w"><span class="hl">thought</span>,</span> stack it, <span class="w hb">connect</span> it, and ask local AI about it. Right where you work.</p>
+      <span class="eyebrow mono"><i></i>Nate McCreery · AI &amp; software · Fort Worth, TX</span>
+      <h1 class="hero-h kin" style="margin-top:22px">Your day is a hundred <span class="soft">little things.</span></h1>
+      <p class="lede">I build AI assistants, automations, and small apps that pick them up for you. <b>For small businesses and busy people.</b></p>
+      <div class="ctas"><a class="btn" href="#brief">Start a project <span class="arr">→</span></a><a class="btn ghost" href="#handled">Watch them land</a></div>
     </div>
+    <p class="hint mono"><i></i>Move your cursor through them. Then scroll.</p>
   </section>
 
-  <div class="notes-band" id="notes-band" aria-hidden="true">
-    <div class="notes-row" id="row1"></div>
-    <div class="notes-row rev" id="row2"></div>
-  </div>
-
-  <section class="day" id="day">
-    <div class="wrap day-head">
-      <div class="kick">
-        <div><span class="tag blue">A day with OSAT</span><h2 class="h2" style="margin-top:22px">From the first thought<br><span>to the bigger picture.</span></h2></div>
-        <p>Every screen below is the real app on a Mac, running with sample project data.</p>
-      </div>
-    </div>
-    <div class="day-pin" id="day-pin">
-      <div class="day-rail" aria-hidden="true">
-        <svg viewBox="0 0 560 70"><path id="arc" d="M10 66 Q280 -40 550 66" fill="none" stroke="rgba(236,233,226,.2)" stroke-dasharray="2 6"/><circle id="arc-sun" r="7" fill="#ff6a2b" cx="10" cy="66"/></svg>
-        <div class="labels mono"><span>Morning</span><span>Noon</span><span>Evening</span><span>Night</span></div>
-      </div>
-      <div class="day-track" id="day-track">
-        <article class="panel" id="capture">
-          <div class="copy">
-            <span class="num">01</span>
-            <span class="when mono" style="--c:#ffa966"><i></i>7:42 AM · Capture</span>
-            <h3>Catch the thought before it’s gone.</h3>
-            <p>A note, a task, an unfinished thought. Start with one line. Keep it editable, stack it with related ideas, and come back when you’re ready.</p>
-            <p class="keys"><kbd class="key">⌘</kbd> + middle-click opens the tool ring</p>
-          </div>
-          <div class="scene" style="--s1:#8fa3c9;--s2:#d6b6c6;--s3:#f6cfa8;--sc:#ffa966;--sx:28%;--sy:50%">
-            <div class="ssun"></div>
-            <svg viewBox="0 0 800 300" preserveAspectRatio="none" style="height:46%" data-mini="0" data-fill="#a395b0" aria-hidden="true"><path/></svg>
-            <svg viewBox="0 0 800 300" preserveAspectRatio="none" style="height:34%" data-mini="1" data-fill="#76708a" aria-hidden="true"><path/></svg>
-            <img class="shot" src="/assets/osat-capture-retina.webp" width="1470" height="1440" style="--w:44%" alt="The OSAT capture line above To do and In progress sticky stacks.">
-            <svg class="front" viewBox="0 0 800 300" preserveAspectRatio="none" style="height:22%" data-mini="2" data-fill="#3c4a36" aria-hidden="true"><path/></svg>
-          </div>
-        </article>
-        <article class="panel" id="find">
-          <div class="copy">
-            <span class="num">02</span>
-            <span class="when mono" style="--c:#ffcf86"><i></i>12:15 PM · Search &amp; clipboard</span>
-            <h3>A thought. A file. That thing you copied.</h3>
-            <p>Find it without retracing your day. Search your saved notes or recover something from clipboard history, then get back to the work.</p>
-          </div>
-          <div class="scene" style="--s1:#4a71b0;--s2:#9cb2d6;--s3:#ead8c4;--sc:#ffd890;--sx:74%;--sy:22%">
-            <div class="ssun"></div>
-            <svg viewBox="0 0 800 300" preserveAspectRatio="none" style="height:44%" data-mini="3" data-fill="#8b96ad" aria-hidden="true"><path/></svg>
-            <svg viewBox="0 0 800 300" preserveAspectRatio="none" style="height:32%" data-mini="4" data-fill="#5f6b82" aria-hidden="true"><path/></svg>
-            <img class="shot" src="/assets/osat-search-retina.webp" width="1430" height="890" style="--w:68%" alt="Searching Northstar in OSAT returns the project, its client brief, and invoice.">
-            <svg class="front" viewBox="0 0 800 300" preserveAspectRatio="none" style="height:20%" data-mini="5" data-fill="#36472f" aria-hidden="true"><path/></svg>
-          </div>
-        </article>
-        <article class="panel" id="local-ai">
-          <div class="copy">
-            <span class="num">03</span>
-            <span class="when mono" style="--c:#ff6a2b"><i></i>6:30 PM · Local AI</span>
-            <h3>Ask what you already know.</h3>
-            <p>Ask a question about what you’ve saved. Use AI on your Mac after the initial model setup, with the source note one click away.</p>
-          </div>
-          <div class="scene" style="--s1:#232c58;--s2:#7a5a8c;--s3:#f08a5d;--sc:#ff6a2b;--sx:50%;--sy:72%">
-            <div class="ssun"></div>
-            <svg viewBox="0 0 800 300" preserveAspectRatio="none" style="height:44%" data-mini="6" data-fill="#6a5a7c" aria-hidden="true"><path/></svg>
-            <svg viewBox="0 0 800 300" preserveAspectRatio="none" style="height:32%" data-mini="7" data-fill="#43395a" aria-hidden="true"><path/></svg>
-            <img class="shot" src="/assets/osat-ask-retina.webp" width="1000" height="400" style="--w:78%" alt="A saved OSAT conversation answers what the Northstar project needs before design starts, citing the Northstar client brief.">
-            <svg class="front" viewBox="0 0 800 300" preserveAspectRatio="none" style="height:20%" data-mini="8" data-fill="#1a2016" aria-hidden="true"><path/></svg>
-          </div>
-        </article>
-        <article class="panel" id="connections">
-          <div class="copy">
-            <span class="num">04</span>
-            <span class="when mono" style="--c:#9fb6ff"><i></i>10:05 PM · Sky</span>
-            <h3>Zoom out. See what connects.</h3>
-            <p>Link notes and next steps. Build branches around a project. Zoom out to Sky and see how the whole thing fits together.</p>
-          </div>
-          <div class="scene" style="--s1:#04060d;--s2:#0e1631;--s3:#2b3768;--sc:#e8ecff;--sx:80%;--sy:18%">
-            <canvas data-stars aria-hidden="true"></canvas>
-            <div class="ssun" style="width:6%"></div>
-            <svg viewBox="0 0 800 300" preserveAspectRatio="none" style="height:40%" data-mini="9" data-fill="#1c2442" aria-hidden="true"><path/></svg>
-            <div class="pan"><img id="sky-img" src="/assets/osat-sky-retina.webp" width="3915" height="1350" alt="OSAT Sky connects the Northstar launch, its client brief, and delivery tasks in an editable project map."></div>
-            <svg class="front" viewBox="0 0 800 300" preserveAspectRatio="none" style="height:18%" data-mini="10" data-fill="#080b14" aria-hidden="true"><path/></svg>
-          </div>
-        </article>
-      </div>
-    </div>
+  <section class="s statement" id="handled" data-shape="handled">
+    <div class="stick wrap"><p>Every loose task, caught and put in its place. <span>That's what I build, for shops, practices, and people who'd rather be doing the real work.</span></p></div>
   </section>
 
-  <section class="tools pad" id="tools">
-    <div class="wrap grid">
-      <div>
-        <span class="tag blue">Right with you</span>
-        <h2 class="h2" style="margin-top:22px">Tools at<br><span>your cursor.</span></h2>
-        <p style="color:var(--dim);margin-top:22px;max-width:40ch;font-size:1.05rem">Capture, find and organize without breaking your flow. In OSAT, <kbd class="key">⌘</kbd> + middle-click opens the tool ring wherever you are.</p>
-        <div class="now" aria-live="polite"><strong id="tool-title">Quick search</strong><span id="tool-desc">Find a note, a file, or something you copied.</span></div>
-        <div class="arrows">
-          <button class="btn btn-ghost btn-round" type="button" id="prev" aria-label="Previous tool"><img class="icon" src="/assets/icons/ArrowRight.svg" alt="" style="rotate:180deg"></button>
-          <button class="btn btn-ghost btn-round" type="button" id="next" aria-label="Next tool"><img class="icon" src="/assets/icons/ArrowRight.svg" alt=""></button>
-        </div>
-      </div>
-      <div class="carousel-wrap" id="carousel-wrap">
-        <div class="carousel" id="carousel"><svg id="ring-lines" aria-hidden="true"><ellipse/><line/><line/><line/><line/><line/></svg><span class="cursor-orb" aria-hidden="true"><img src="/assets/icons/Cursor.svg" alt=""></span></div>
-      </div>
-    </div>
+  <section class="s svc" id="services" data-shape="chat">
+    <div class="stick wrap"><article class="card glass"><div class="k mono"><span>Assistants</span><span>01 / 04</span></div><h2 class="kin">Customer replies</h2><p>An assistant that knows your business, answers like you would, and passes the tricky ones to you.</p><ul><li>Texts</li><li>Email</li><li>Website chat</li><li>Telegram</li></ul></article></div>
+  </section>
+  <section class="s svc" data-shape="doc">
+    <div class="stick wrap"><article class="card glass"><div class="k mono"><span>Automation</span><span>02 / 04</span></div><h2 class="kin">Paperwork</h2><p>Intake forms, invoices, and data entry that run on their own and land where they belong.</p><ul><li>Invoices</li><li>Intake</li><li>Spreadsheets</li><li>Reminders</li></ul></article></div>
+  </section>
+  <section class="s svc" data-shape="grid">
+    <div class="stick wrap"><article class="card glass"><div class="k mono"><span>Custom software</span><span>03 / 04</span></div><h2 class="kin">Tools for your job</h2><p>Small apps for the thing only your business does, like the sign editor Westside Spine &amp; Injury uses for its front-yard sign.</p><ul><li>Web apps</li><li>Dashboards</li><li>Internal tools</li></ul></article></div>
+  </section>
+  <section class="s svc" data-shape="house">
+    <div class="stick wrap"><article class="card glass"><div class="k mono"><span>Private AI</span><span>04 / 04</span></div><h2 class="kin">AI that stays home</h2><p>When your data can't leave the building, the AI runs on hardware you own. I'll set it up and explain it in plain English.</p><ul><li>Runs offline</li><li>Your hardware</li><li>Personal setup</li></ul></article></div>
   </section>
 
-  <section class="privacy pad" id="privacy">
+  <section class="s work" id="work" data-shape="ring">
     <div class="wrap">
-      <div class="grid">
-        <div>
-          <span class="tag">Offline is the point</span>
-          <h2 class="h2" style="margin-top:22px">On your Mac.<br><span>On your terms.</span></h2>
-          <button class="switch" id="switch" role="switch" aria-checked="false" type="button"><span class="track" aria-hidden="true"></span><span>Offline mode</span></button>
-          <p class="state" id="state" aria-live="polite">Online connections are a choice. Turn on offline mode to see what stays on your Mac.</p>
-        </div>
-        <div class="net" id="net">
-          <svg viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true">
-            <path class="local" d="M50 40 C35 40 30 16 16 16"/><path class="local" d="M50 40 L12 40"/><path class="local" d="M50 40 C35 40 30 64 16 64"/>
-            <path class="remote" d="M50 40 C65 40 70 16 84 16"/><path class="remote" d="M50 40 L88 40"/><path class="remote" d="M50 40 C65 40 70 64 84 64"/>
-          </svg>
-          <div class="node mac" style="left:50%;top:50%"><span class="dotn"><img src="/assets/icons/Desktop.svg" alt=""></span><strong>Your Mac</strong></div>
-          <div class="node local" style="left:16%;top:20%"><span class="dotn"><img src="/assets/icons/NotePencil.svg" alt=""></span>Workspace notes<em>Local</em></div>
-          <div class="node local" style="left:12%;top:50%"><span class="dotn"><img src="/assets/icons/Sparkle.svg" alt=""></span>Built-in AI<em>On this Mac</em></div>
-          <div class="node local" style="left:16%;top:80%"><span class="dotn"><img src="/assets/icons/Stack.svg" alt=""></span>LM Studio<em>Local option</em></div>
-          <div class="node remote" style="left:84%;top:20%"><span class="dotn"><img src="/assets/icons/Link.svg" alt=""></span>Cloud model<em data-on="Your choice" data-off="Blocked">Your choice</em></div>
-          <div class="node remote" style="left:88%;top:50%"><span class="dotn"><img src="/assets/icons/PaperPlaneTilt.svg" alt=""></span>iCloud sharing<em data-on="Optional" data-off="Paused">Optional</em></div>
-          <div class="node remote" style="left:84%;top:80%"><span class="dotn"><img src="/assets/icons/TreeStructure.svg" alt=""></span>Connected AI clients<em data-on="Their settings" data-off="Paused">Their settings</em></div>
-        </div>
-      </div>
-      <details>
-        <summary>How privacy works <img class="icon" src="/assets/icons/Plus.svg" alt=""></summary>
-        <div>
-          <p>Workspace notes are saved locally. Built-in AI runs on your Mac after an initial model download; LM Studio is another local option.</p>
-          <p>If you choose a cloud model, its provider receives your prompt and included context. Optional iCloud sharing uses your iCloud Drive. Connected AI clients follow their own data settings.</p>
-          <p>OSAT’s offline mode blocks its non-local network requests and pauses connected services.</p>
-        </div>
-      </details>
-    </div>
-  </section>
-
-  <section class="bots pad" id="bots">
-    <div class="wrap">
-      <span class="tag blue">Bots, coming soon</span>
-      <div class="bot-stage" id="bot-stage"><div class="orbits" aria-hidden="true"><i></i></div><canvas id="bot" aria-label="A small 3D robot that watches your cursor"></canvas></div>
-      <h2 class="h2">Room for a<br><span>new kind of teammate.</span></h2>
-      <p>Bots are the next chapter for OSAT. A little more help inside the workspace you already call your own.</p>
-    </div>
-  </section>
-
-  <section class="pad" id="services">
-    <div class="wrap">
-      <div class="kick">
-        <div><span class="tag">McCreery.ai · Made to be useful</span><h2 class="display" style="margin-top:22px">Useful software.<br><span>Built around you.</span></h2></div>
-        <p>I’m Nate. Alongside OSAT, I build custom software, automation, and offline AI for businesses.</p>
-      </div>
-      <div class="svc-list">
-        <a class="svc" href="#brief"><span class="n">01</span><h3>Offline AI assistants</h3><p>Assistants that use your business information and run on your hardware.</p><span class="go"><img class="icon" src="/assets/icons/ArrowUpRight.svg" alt=""></span></a>
-        <a class="svc" href="#brief"><span class="n">02</span><h3>Custom business software</h3><p>Tools built for the way your business works.</p><span class="go"><img class="icon" src="/assets/icons/ArrowUpRight.svg" alt=""></span></a>
-        <a class="svc" href="#brief"><span class="n">03</span><h3>Workflow automation</h3><p>Connect your tools. Cut repetitive work.</p><span class="go"><img class="icon" src="/assets/icons/ArrowUpRight.svg" alt=""></span></a>
-      </div>
-      <div class="work-grid" id="work">
-        <div class="work-title"><h3 class="mono">Selected work</h3><span class="mono">03 projects</span></div>
-        <article class="card" style="--tint:rgba(255,106,43,.28)">
-          <svg class="art" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#ff6a2b" stroke-width=".6"><circle cx="50" cy="50" r="18"/><circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="44"/></g></svg>
-          <div class="meta mono"><span>Client system</span><span>01</span></div>
-          <div><h3>Jackalope Welding</h3><p class="mono">Operations · Automation</p></div>
-        </article>
-        <article class="card" style="--tint:rgba(91,140,255,.3)">
-          <svg class="art" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#5b8cff" stroke-width=".6"><path d="M10 80 L40 40 L60 60 L90 20"/><circle cx="40" cy="40" r="3"/><circle cx="60" cy="60" r="3"/><circle cx="90" cy="20" r="3"/></g></svg>
-          <div class="meta mono"><span>Digital experience</span><span>02</span></div>
-          <div><h3>Westside Spine &amp; Injury</h3><p class="mono">Digital experience · Systems</p></div>
-        </article>
-        <article class="card" style="--tint:rgba(242,217,116,.22)">
-          <svg class="art" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#f2d974" stroke-width=".6"><rect x="20" y="20" width="60" height="60" rx="8"/><rect x="32" y="32" width="36" height="36" rx="5"/></g></svg>
-          <div class="meta mono"><span>Private intelligence</span><span>03</span></div>
-          <div><h3>Legal AI Agent</h3><p class="mono">Private AI · Knowledge</p></div>
-        </article>
+      <div class="head"><span class="eyebrow mono"><i></i>Recent work</span><h2 class="kin">Real shops. Real busywork.</h2></div>
+      <div class="cases">
+        <article class="case glass"><span class="mono">Fabrication shop · Fort Worth</span><h3>Jackalope Welding</h3><p>A fast new site, plus an assistant that turns every quote request into a short summary on the owner's phone.</p><p><b>He runs his customer pipeline from the shop floor.</b></p></article>
+        <article class="case glass"><span class="mono">Chiropractic practice</span><h3>Westside Spine &amp; Injury</h3><p>A patient-first website, intake automation for the front desk, and a sign editor for the front-yard sign.</p><p><b>A sign anyone in the office can update.</b></p></article>
+        <article class="case glass"><span class="mono">Law firm · AI intake</span><h3>Legal AI Agent</h3><p>An assistant that talks with prospective clients, captures the details, and drafts an intake memo for an attorney to review.</p><p><b>Client conversations never touch a public AI service.</b></p></article>
       </div>
     </div>
   </section>
 
-  <section class="dawn" id="brief">
-    <div class="dsun" aria-hidden="true"></div>
-    <svg class="ridge" data-ridge="4" viewBox="0 0 1600 400" preserveAspectRatio="none" aria-hidden="true"><path fill="#0c0e18"/></svg>
-    <div class="wrap grid">
-      <div>
-        <span class="tag">Start a project</span>
-        <h2 class="display" style="margin-top:22px">Have a project<br><span>in mind?</span></h2>
-        <p class="lead">Tell me what you want to make easier. Three short questions.</p>
-        <a class="mail" href="mailto:nate@mccreery.ai">nate@mccreery.ai <img class="icon" src="/assets/icons/ArrowUpRight.svg" alt=""></a>
+  <section class="s process" id="process" data-shape="path">
+    <div class="stick wrap">
+      <span class="eyebrow mono"><i></i>How it works</span>
+      <h2 class="kin">From a short call to something you own.</h2>
+      <div class="steps">
+        <div class="step"><span class="mono">01</span><h3>A short call</h3><p>Tell me what eats your week. I'll tell you honestly if AI can help.</p></div>
+        <div class="step"><span class="mono">02</span><h3>A one-page brief</h3><p>What I'll build, what it costs, and when, in plain English.</p></div>
+        <div class="step"><span class="mono">03</span><h3>A working prototype</h3><p>Try it on your own work before the full build.</p></div>
+        <div class="step"><span class="mono">04</span><h3>The build</h3><p>Connected to your tools, with your team shown how it works.</p></div>
+        <div class="step"><span class="mono">05</span><h3>It's yours</h3><p>You own the code and the data. No lock-in.</p></div>
       </div>
-      <div class="form-card">
+    </div>
+  </section>
+
+  <section class="s cta" id="contact" data-shape="sun">
+    <div class="stick wrap">
+      <h2 class="kin">Let's clear <span class="soft">your day.</span></h2>
+      <div class="row"><a class="btn" href="#brief">Tell me what you need <span class="arr">↓</span></a></div>
+    </div>
+  </section>
+
+  <section class="brief" id="brief">
+    <div class="wrap brief-grid">
+      <div class="brief-copy">
+        <span class="eyebrow mono"><i></i>Start a project</span>
+        <h2 class="kin">What would you like to make easier?</h2>
+        <p class="lead">Three short questions. Your answers go straight to me.</p>
+        <span class="mail glass"><a id="email" href="mailto:nate@mccreery.ai">nate@mccreery.ai</a><button type="button" id="copy">Copy</button></span>
+      </div>
+      <div class="form-card glass">
         <form id="brief-form" novalidate>
           <div class="steps" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
           <p class="mono" id="step-count">Project brief · 1 of 3</p>
           <h3 id="step-title" tabindex="-1">What would you like to do?</h3>
-          <div data-step="0"><label for="outcome">Your desired outcome<textarea id="outcome" name="outcome" maxlength="5000" required placeholder="An assistant that can search our documents, a better way to manage daily work…"></textarea></label></div>
+          <div data-step="0"><label for="outcome">Your desired outcome<textarea id="outcome" name="outcome" maxlength="5000" required placeholder="An assistant that answers customer texts, a faster way to handle invoices…"></textarea></label></div>
           <div data-step="1" hidden><label for="friction">Your current workflow or challenge<textarea id="friction" name="friction" maxlength="5000" required placeholder="What takes too much time? What tools are you using?"></textarea></label></div>
-          <div data-step="2" hidden><label for="name">Your name<input id="name" name="name" autocomplete="name" maxlength="200" required></label><label for="email">Email address<input id="email" name="email" type="email" autocomplete="email" maxlength="254" required></label></div>
+          <div data-step="2" hidden><label for="name">Your name<input id="name" name="name" autocomplete="name" maxlength="200" required></label><label for="email-input">Email address<input id="email-input" name="email" type="email" autocomplete="email" maxlength="254" required></label></div>
           <p class="form-error" id="form-error" role="alert" hidden></p>
-          <div class="form-actions"><button type="button" class="linkish" id="back" hidden>← Back</button><span></span><button class="btn btn-light" id="next-step">Continue →</button></div>
+          <div class="form-actions"><button type="button" class="linkish" id="back" hidden>← Back</button><span></span><button class="btn" id="next-step">Continue →</button></div>
         </form>
         <div class="done" id="done" hidden role="status"><p class="mono">Brief received</p><h3>Thank you.</h3><p id="done-msg"></p></div>
       </div>
@@ -323,17 +129,8 @@
 </main>
 
 <footer>
-  <div class="wrap row">
-    <p>© <span id="yr">2026</span> Nate McCreery · Made to be useful</p>
-    <nav aria-label="Footer navigation"><a href="#osat">OSAT</a><a href="#privacy">Privacy</a><a href="#brief">Start a project</a></nav>
-  </div>
-  <div class="wordmark" id="wordmark" aria-hidden="true"></div>
+  <div class="wrap frow"><span>© <span id="yr">2026</span> Nate McCreery · Fort Worth, Texas · Made to be useful</span><span>Things I've built: OSAT, KeybindVault, Pointer Portal</span></div>
+  <div class="wordmark" aria-hidden="true">McCreery.ai</div>
 </footer>
-
-<dialog id="demo" aria-labelledby="demo-title">
-  <div class="bar"><div><h2 id="demo-title" style="font-size:1.1rem">OSAT in action</h2><p>Captured in OSAT. In development. No audio.</p></div>
-    <form method="dialog"><button class="btn btn-round x" aria-label="Close demo" autofocus><img class="icon" src="/assets/icons/X.svg" alt=""></button></form></div>
-  <video id="demo-video" controls playsinline preload="none" poster="/assets/osat-private-client-work-poster.jpg"><source src="/assets/osat-private-client-work-smooth.mp4" type="video/mp4"></video>
-</dialog>
   </body>
 </html>
