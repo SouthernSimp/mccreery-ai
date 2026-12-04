@@ -1,273 +1,230 @@
 import './styles.css';
-import * as THREE from 'three';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
-import { sendBrief, shapeAt } from './site.js';
+import { sendBrief } from './site.js';
 
-const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const root = document.documentElement;
-const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
-const smooth = t => t * t * (3 - 2 * t);
-$('#yr').textContent = new Date().getFullYear();
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const A = '/assets/desk/';
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const phone = matchMedia('(max-width: 720px)');
 
-/* ── email copy ── */
-$('#copy').addEventListener('click', e => {
-  const b = e.currentTarget;
-  navigator.clipboard.writeText('nate@mccreery.ai').then(() => b.textContent = 'Copied', () => {
-    const r = document.createRange(); r.selectNodeContents($('#email')); getSelection().removeAllRanges(); getSelection().addRange(r); b.textContent = 'Selected';
+/* ── what lives on the desktop ── */
+const mindmapIcon_ = n => `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="mmg${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fdc7c"/><stop offset="1" stop-color="#3f8f3a"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#mmg${n})"/><g stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"><path d="M22 24l10 16M42 22L32 40M24 21h16"/></g><g fill="#fff"><circle cx="20" cy="21" r="6"/><circle cx="44" cy="20" r="6"/><circle cx="32" cy="43" r="7"/></g></svg>`;
+const contactIcon_ = n => `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ctg${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb08f"/><stop offset="1" stop-color="#e2552a"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#ctg${n})"/><path d="M15 31l33-14-9 31-7-11z" fill="#fff"/><path d="M32 37l16-20" stroke="#e2552a" stroke-width="2.5"/></svg>`;
+const aboutIcon_ = n => `<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="abg${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3a5c"/><stop offset="1" stop-color="#1e1726"/></linearGradient><clipPath id="abc${n}"><rect x="0" y="0" width="64" height="34"/></clipPath></defs><rect width="64" height="64" rx="14" fill="url(#abg${n})"/><circle cx="32" cy="34" r="15" fill="#ff6a2b" clip-path="url(#abc${n})"/><line x1="10" x2="54" y1="34" y2="34" stroke="#f4efe9" stroke-width="3"/></svg>`;
+let uid = 0;
+const mindmapIcon = { toString: () => mindmapIcon_(++uid) };
+const contactIcon = { toString: () => contactIcon_(++uid) };
+const aboutIcon = { toString: () => aboutIcon_(++uid) };
+const folderIcon = `<svg viewBox="0 0 64 52" aria-hidden="true"><path d="M4 8a4 4 0 0 1 4-4h16l5 6h27a4 4 0 0 1 4 4v4H4z" fill="#7cb8f2"/><rect x="4" y="14" width="56" height="36" rx="4" fill="#5aa3ec"/><rect x="4" y="14" width="56" height="3" fill="#8fc6f7"/></svg>`;
+
+const apps = [
+  { id: 'orravale', name: 'Orravale', kind: 'Mac app', status: 'In development', icon: `<img src="${A}icon-orravale.webp" alt="">`,
+    lede: 'A calm, private layer over your Mac. Notes and boards, chats, meetings, mail and files in one place, with Jarvis you can talk to and AI that runs on the Mac itself.',
+    shots: [['orravale-light-desk.webp', 'Home, with what the AI is working on'], ['orravale-dark-today.webp', 'The same home in dark mode'], ['orravale-jarvis-mentions.webp', 'Asking Jarvis about your notes']],
+    points: ['AI stays on your Mac unless you choose a cloud model', 'Hold right Shift and talk to Jarvis', 'One calm set of rules on every screen: one main action, nothing lost, no red badges', 'Grew out of OSAT'],
+    cta: ['Ask about early access', 'contact'] },
+  { id: 'capsule', name: 'Capsule', kind: 'Mac app', status: 'In development', icon: `<img src="${A}icon-capsule.webp" alt="">`,
+    lede: 'A menu-bar launcher for the Mac with no subscription. One place for the things I kept installing separate apps for.',
+    points: ['Search apps, files, menus, snippets and the calculator with ⌥Space', 'Clipboard history, window layouts and the ring', 'Ask AI on Tab, using Ollama or LM Studio on your Mac, or your own API key', 'Now includes ScrollFix and Pointer Portal', 'Updates itself, checked against its own signature'],
+    cta: ['Ask about Capsule', 'contact'] },
+  { id: 'pointer', name: 'Pointer Portal', kind: 'Mac utility', status: 'Now part of Capsule', icon: `<img src="${A}icon-pointer-portal.png" alt="">`,
+    lede: 'One key sends your cursor to the next screen, so you never drag the mouse across three monitors again.',
+    points: ['Started as its own little app', 'Lives inside Capsule now, on Hyper D'], cta: ['See Capsule', 'capsule'] },
+  { id: 'scrollfix', name: 'ScrollFix', kind: 'Mac utility', status: 'Now part of Capsule', icon: `<img src="${A}icon-scrollfix.webp" alt="">`,
+    lede: 'Keep natural scrolling on the trackpad while the mouse wheel goes the way you expect. The Mac makes you pick one; ScrollFix gives you both.',
+    points: ['Reverses only the wheel, the trackpad stays natural', 'Smooth glide, speed and side-button controls', 'Per-app and per-game rules', 'Lives inside Capsule now'], cta: ['See Capsule', 'capsule'] },
+  { id: 'mindmap', name: 'Mindmap', kind: 'Web app', status: 'Side project', icon: mindmapIcon,
+    lede: 'A mind-mapping app built in React, where ideas become nodes you can drag, link and restyle.',
+    points: ['Drag, link and theme nodes', 'Built with React Flow and Framer Motion'], cta: ['Get in touch', 'contact'] },
+];
+const work = [
+  { id: 'jackalope', name: 'Jackalope Welding', kind: 'Website', status: 'Client work', icon: `<img src="${A}logo-jackalope.webp" alt="">`, dark: true,
+    lede: 'A new website for a welding and fabrication shop, built around moody shop photography and a 3D gallery concept for showing their work.',
+    hero: ['jackalope-shop.webp', 'Shop lighting study for the redesign'],
+    points: ['Full site redesign', '3D gallery concept for finished pieces'], cta: ['Start something similar', 'contact'] },
+  { id: 'zelli', name: 'Zelli Handbags', kind: 'Product showcase', status: 'Client work', icon: `<img src="${A}zelli-bag.webp" alt="" style="object-fit:cover">`,
+    lede: 'Product imagery and a showcase for a crocodile leather handbag line: studio shots, interior renders, short films and an interactive 3D bag viewer.',
+    shots: [['zelli-bag.webp', 'The duffle, three-quarter view'], ['zelli-interior.webp', 'Interior render']],
+    points: ['Studio product shots', 'Interior renders and showcase video edits', 'Interactive 3D bag viewer'], cta: ['Start something similar', 'contact'] },
+];
+const all = [...apps, ...work];
+const byId = id => all.find(p => p.id === id);
+
+/* ── window content ── */
+function projectBody(p) {
+  const shots = p.shots ? `<figure class="gallery"><div class="g-main"><img src="${A}${p.shots[0][0]}" alt="${esc(p.shots[0][1])}" loading="lazy"></div><figcaption>${esc(p.shots[0][1])}</figcaption>${p.shots.length > 1 ? `<div class="g-thumbs">${p.shots.map((s, i) => `<button class="${i ? '' : 'on'}" data-shot="${i}" aria-label="${esc(s[1])}"><img src="${A}${s[0]}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}</figure>` : '';
+  const hero = p.hero ? `<figure class="gallery"><div class="g-main"><img src="${A}${p.hero[0]}" alt="${esc(p.hero[1])}" loading="lazy"></div><figcaption>${esc(p.hero[1])}</figcaption></figure>` : '';
+  return `<div class="proj${p.shots || p.hero ? ' has-media' : ''}">
+    <div class="proj-text">
+      <div class="proj-head"><span class="app-ic${p.dark ? ' dark' : ''}">${p.icon}</span><div><span class="meta">${esc(p.kind)} · ${esc(p.status)}</span><h2>${esc(p.name)}</h2></div></div>
+      <p class="lede">${esc(p.lede)}</p>
+      <ul class="points">${p.points.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      <button class="btn" data-open="${p.cta[1]}">${esc(p.cta[0])}</button>
+    </div>${shots || hero}</div>`;
+}
+const grid = list => `<div class="finder-grid">${list.map(p => `<button class="f-item" data-open="${p.id}"><span class="app-ic${p.dark ? ' dark' : ''}">${p.icon}</span><b>${esc(p.name)}</b><small>${esc(p.status)}</small></button>`).join('')}</div>`;
+
+const pages = {
+  about: { title: 'About Nate', w: 560, body: () => `<div class="about">
+    <span class="app-ic big">${aboutIcon}</span>
+    <h2>Hi, I'm Nate.</h2>
+    <p class="lede">I build calm Mac apps with AI that stays on your computer, and websites and automations for small businesses. I'm based in Fort Worth, Texas.</p>
+    <p class="t-desk">This site works like a Mac. Open anything from the dock or the folders, drag windows around by the top bar, and close them with the red button.</p><p class="t-phone">This site works like a phone. Tap any icon to open it, and tap Done to go back.</p>
+    <div class="row"><button class="btn" data-open="apps">My apps</button><button class="btn alt" data-open="work">Client work</button><button class="btn alt" data-open="contact">Start a project</button></div>
+  </div>` },
+  apps: { title: 'Apps', w: 620, body: () => `<div class="finder"><p class="f-path">Things I've built for my own Mac, and now yours.</p>${grid(apps)}</div>` },
+  work: { title: 'Client work', w: 560, body: () => `<div class="finder"><p class="f-path">Websites and media for small businesses.</p>${grid(work)}</div>` },
+  contact: { title: 'Start a project', w: 520, body: () => `<form class="brief" novalidate>
+    <span class="app-ic">${contactIcon}</span>
+    <h2>What would you like to make easier?</h2>
+    <p class="lede">Tell me a little and I'll write back.</p>
+    <label>Your name<input name="name" autocomplete="name" required></label>
+    <label>Email<input name="email" type="email" autocomplete="email" required></label>
+    <label>What would you like to make easier?<textarea name="outcome" rows="3" required></textarea></label>
+    <label>What's getting in the way right now?<textarea name="friction" rows="2" required></textarea></label>
+    <p class="form-msg" role="status"></p>
+    <button class="btn" type="submit">Send</button>
+  </form>` },
+};
+all.forEach(p => pages[p.id] = { title: p.name, w: p.shots || p.hero ? 920 : 560, body: () => projectBody(p) });
+
+/* ── window manager ── */
+const layer = $('#windows'), desk = $('#desktop');
+const open = new Map();
+let z = 10, cascade = 0;
+
+function focusWin(id) {
+  const w = open.get(id); if (!w) return;
+  w.style.zIndex = ++z;
+  open.forEach((el, k) => el.classList.toggle('front', k === id));
+  $('#mb-title').textContent = pages[id].title;
+  markDock();
+}
+
+function openWin(id) {
+  if (!pages[id]) return;
+  if (open.has(id)) { const w = open.get(id); w.classList.remove('min'); focusWin(id); return; }
+  const pg = pages[id], w = document.createElement('section');
+  w.className = 'win'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', pg.title); w.dataset.id = id;
+  w.innerHTML = `<div class="bar"><span class="lights"><button class="l-close" aria-label="Close ${esc(pg.title)}"></button><button class="l-min" aria-label="Minimize"></button><button class="l-zoom" aria-label="Zoom"></button></span><span class="w-title">${esc(pg.title)}</span><button class="w-back" aria-label="Close">Done</button></div><div class="w-body">${pg.body()}</div>`;
+  layer.appendChild(w);
+  if (!phone.matches) {
+    const W = desk.clientWidth, H = desk.clientHeight, ww = Math.min(pg.w, W - 40);
+    w.style.width = ww + 'px';
+    const left = Math.round((W - ww) / 2 + (cascade - 2) * 28), top = Math.round(Math.max(16, H * .06) + cascade * 26);
+    w.style.left = Math.max(16, Math.min(W - ww - 16, left)) + 'px';
+    const t = Math.min(top, Math.max(16, H - 420));
+    w.style.top = t + 'px'; w.style.maxHeight = (H - t - 96) + 'px';
+    cascade = (cascade + 1) % 5;
+  }
+  open.set(id, w); focusWin(id); wire(w, id);
+  $('.l-close', w).focus({ preventScroll: true });
+}
+
+function closeWin(id) {
+  const w = open.get(id); if (!w) return;
+  w.classList.add('closing'); open.delete(id);
+  setTimeout(() => w.remove(), reduced ? 0 : 160);
+  const top = [...open.entries()].filter(([, el]) => !el.classList.contains('min')).sort((a, b) => b[1].style.zIndex - a[1].style.zIndex)[0];
+  if (top) focusWin(top[0]); else { $('#mb-title').textContent = 'Nate McCreery'; markDock(); }
+}
+
+function wire(w, id) {
+  w.addEventListener('pointerdown', () => focusWin(id));
+  $('.l-close', w).onclick = e => { e.stopPropagation(); closeWin(id); };
+  $('.w-back', w).onclick = () => closeWin(id);
+  $('.l-min', w).onclick = e => { e.stopPropagation(); w.classList.add('min'); markDock(); };
+  $('.l-zoom', w).onclick = e => { e.stopPropagation(); w.classList.toggle('max'); };
+  const bar = $('.bar', w); let sx = null, sy, ox, oy;
+  bar.addEventListener('dblclick', e => { if (!e.target.closest('button')) w.classList.toggle('max'); });
+  bar.addEventListener('pointerdown', e => {
+    if (phone.matches || e.target.closest('button') || w.classList.contains('max')) return;
+    sx = e.clientX; sy = e.clientY; ox = w.offsetLeft; oy = w.offsetTop; bar.setPointerCapture(e.pointerId); w.classList.add('drag');
   });
+  bar.addEventListener('pointermove', e => {
+    if (sx === null) return;
+    const W = desk.clientWidth, H = desk.clientHeight;
+    w.style.left = Math.max(80 - w.offsetWidth, Math.min(W - 80, ox + e.clientX - sx)) + 'px';
+    const t = Math.max(0, Math.min(H - 44, oy + e.clientY - sy));
+    w.style.top = t + 'px'; w.style.maxHeight = Math.max(200, H - t - 96) + 'px';
+  });
+  const end = () => { sx = null; w.classList.remove('drag'); };
+  bar.addEventListener('pointerup', end); bar.addEventListener('pointercancel', end);
+  w.querySelectorAll('[data-shot]').forEach(b => b.onclick = () => {
+    const p = byId(id), s = p.shots[+b.dataset.shot], img = $('.g-main img', w);
+    img.src = A + s[0]; img.alt = s[1]; $('figcaption', w).textContent = s[1];
+    w.querySelectorAll('[data-shot]').forEach(x => x.classList.toggle('on', x === b));
+  });
+  const form = $('form.brief', w);
+  if (form) form.onsubmit = async e => {
+    e.preventDefault();
+    const msg = $('.form-msg', form), btn = $('button[type=submit]', form);
+    if (!form.checkValidity()) { msg.textContent = 'Please fill in every field with a working email.'; msg.className = 'form-msg err'; form.reportValidity(); return; }
+    const d = Object.fromEntries(new FormData(form));
+    btn.disabled = true; btn.textContent = 'Sending…'; msg.textContent = ''; msg.className = 'form-msg';
+    try {
+      const reply = await sendBrief(d);
+      form.innerHTML = `<span class="app-ic">${contactIcon}</span><h2>Thanks, ${esc(d.name.split(' ')[0])}.</h2><p class="lede">${esc(reply || 'Got it.')} I'll write back to ${esc(d.email)} soon.</p><button class="btn alt" type="button" data-open="apps">Look around while you wait</button>`;
+    } catch (err) {
+      msg.textContent = err.message || 'That could not be sent. Please try again.'; msg.className = 'form-msg err';
+      btn.disabled = false; btn.textContent = 'Send';
+    }
+  };
+}
+
+/* anything with data-open opens that window */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-open]'); if (!t) return;
+  e.preventDefault(); openWin(t.dataset.open);
+});
+document.addEventListener('keydown', e => {
+  const front = [...open.entries()].find(([, el]) => el.classList.contains('front'));
+  if (!front) return;
+  if (e.key === 'Escape' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'w')) { e.preventDefault(); closeWin(front[0]); }
 });
 
-/* ── project brief: three steps, sent through the existing contact API ── */
-{
-  let step = 0, sending = false;
-  const form = $('#brief-form'), next = $('#next-step'), back = $('#back'), formError = $('#form-error');
-  const titles = ['What would you like to do?', 'What’s getting in the way?', 'Where can I reach you?'];
-  const show = () => {
-    form.querySelectorAll('[data-step]').forEach(d => d.hidden = +d.dataset.step !== step);
-    form.querySelectorAll('.steps i').forEach((d, i) => d.classList.toggle('on', i <= step));
-    $('#step-title').textContent = titles[step]; $('#step-count').textContent = `Project brief · ${step + 1} of 3`;
-    back.hidden = step === 0; next.textContent = step === 2 ? 'Send my brief ↗' : 'Continue →';
-  };
-  form.addEventListener('submit', async e => {
-    e.preventDefault();
-    const bad = [...form.querySelectorAll(`[data-step="${step}"] [required]`)].find(f => !f.checkValidity());
-    if (bad) { bad.reportValidity(); return; }
-    if (step < 2) { step++; show(); $('#step-title').focus(); return; }
-    if (sending) return;
-    sending = true; next.disabled = back.disabled = true; next.textContent = 'Sending…'; formError.hidden = true;
-    try {
-      $('#done-msg').textContent = await sendBrief(Object.fromEntries(new FormData(form)));
-      form.hidden = true; $('#done').hidden = false;
-    } catch (err) {
-      formError.textContent = err.message; formError.hidden = false;
-    } finally {
-      sending = false; next.disabled = back.disabled = false; if (!form.hidden) show();
-    }
-  });
-  back.addEventListener('click', () => { step--; show(); $('#step-title').focus(); });
+/* ── desktop icons and dock ── */
+$('#desk-icons').innerHTML =
+  `<button class="d-icon" data-open="apps"><span class="d-art">${folderIcon}</span><span>Apps</span></button>` +
+  `<button class="d-icon" data-open="work"><span class="d-art">${folderIcon}</span><span>Client work</span></button>` +
+  `<button class="d-icon" data-open="contact"><span class="d-art d-app">${contactIcon}</span><span>Start a project</span></button>` +
+  all.map(p => `<button class="d-icon phone-only" data-open="${p.id}"><span class="d-art d-app${p.dark ? ' dark' : ''}">${p.icon}</span><span>${esc(p.name)}</span></button>`).join('');
+
+const dockItems = [{ id: 'about', name: 'About Nate', icon: aboutIcon }, ...apps, ...work.map(p => ({ ...p })), 'sep', { id: 'contact', name: 'Start a project', icon: contactIcon }];
+const dock = $('#dock');
+dock.innerHTML = dockItems.map(p => p === 'sep' ? '<span class="sep" aria-hidden="true"></span>' :
+  `<button class="dk${p.kind ? ' dk-proj' : ''}" data-open="${p.id}" aria-label="${esc(p.name)}"><span class="tip">${esc(p.name)}</span><span class="app-ic${p.dark ? ' dark' : ''}">${p.icon}</span><i class="run"></i></button>`).join('');
+function markDock() {
+  dock.querySelectorAll('.dk').forEach(b => b.classList.toggle('on', open.has(b.dataset.open)));
+  document.body.classList.toggle('sheet-open', [...open.values()].some(w => !w.classList.contains('min')));
 }
 
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let renderer = null;
-if (!reduce) { try { renderer = new THREE.WebGLRenderer({ canvas: $('#sky'), antialias: false, alpha: true }); } catch (e) { renderer = null; } }
-if (!renderer) root.classList.add('static');
-else motion(renderer);
-
-function motion(renderer) {
-  gsap.registerPlugin(ScrollTrigger);
-  root.classList.add('loading');
-  const lenis = new Lenis({ lerp: .085 });
-  lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0); lenis.stop();
-  const unlock = () => { root.classList.remove('loading'); lenis.start(); };
-  setTimeout(unlock, 9000); // never leave the page locked if something stalls
-  document.addEventListener('click', e => {
-    const a = e.target.closest('a[href^="#"]'); if (!a) return;
-    const el = document.querySelector(a.getAttribute('href')); if (!el) return;
-    e.preventDefault(); lenis.scrollTo(el, { duration: 2.2 });
+/* dock magnification, the way the Mac does it */
+const dks = [...dock.querySelectorAll('.dk')];
+if (!reduced) {
+  dock.addEventListener('pointermove', e => {
+    if (phone.matches || e.pointerType === 'touch') return;
+    dks.forEach(b => { const r = b.getBoundingClientRect(), d = Math.abs(e.clientX - (r.left + r.width / 2)); b.style.setProperty('--m', 1 + .55 * Math.max(0, 1 - d / 150) ** 1.6); });
   });
-
-  /* ===================== the particle sky ===================== */
-  const T = THREE;
-  const PR = Math.min(devicePixelRatio || 1, 2); renderer.setPixelRatio(PR);
-  const scene = new T.Scene(), cam = new T.PerspectiveCamera(40, 1, .1, 100); cam.position.z = 14;
-  const N = innerWidth < 760 ? 7000 : 13000;
-  const cur = new Float32Array(N * 3), col = new Float32Array(N * 3), sz = new Float32Array(N), delay = new Float32Array(N), seed = new Float32Array(N), star = new Float32Array(N * 3);
-  const isStar = i => i % 5 === 0;
-  for (let i = 0; i < N; i++) {
-    seed[i] = Math.random(); delay[i] = Math.random() * .35; sz[i] = isStar(i) ? .35 + Math.random() * .7 : .7 + Math.random() * 1.2;
-    star[i * 3] = (Math.random() - .5) * 46; star[i * 3 + 1] = (Math.random() - .5) * 30; star[i * 3 + 2] = -6 - Math.random() * 20;
-    cur[i * 3] = (Math.random() - .5) * .4; cur[i * 3 + 1] = (Math.random() - .5) * .4; cur[i * 3 + 2] = (Math.random() - .5) * .4;
-    col[i * 3] = 1; col[i * 3 + 1] = .5; col[i * 3 + 2] = .2;
-  }
-  const geo = new T.BufferGeometry();
-  geo.setAttribute('position', new T.BufferAttribute(cur, 3));
-  geo.setAttribute('color', new T.BufferAttribute(col, 3));
-  geo.setAttribute('aSize', new T.BufferAttribute(sz, 1));
-  const mat = new T.ShaderMaterial({
-    uniforms: { uTime: { value: 0 }, uPR: { value: PR }, uScale: { value: 1 } },
-    vertexShader: `attribute float aSize; attribute vec3 color; varying vec3 vC; uniform float uTime, uPR, uScale;
-      void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv;
-        float tw = .7 + .3 * sin(uTime * 2.2 + aSize * 61.0);
-        gl_PointSize = aSize * uPR * uScale * tw * 54.0 / -mv.z; vC = color; }`,
-    fragmentShader: `varying vec3 vC; void main(){ float d = length(gl_PointCoord - .5); if (d > .5) discard; float a = pow(1.0 - d * 2.0, 1.6); gl_FragColor = vec4(vC * a * 1.05, a); }`,
-    transparent: true, depthWrite: false, blending: T.AdditiveBlending
-  });
-  const cloud = new T.Points(geo, mat); scene.add(cloud);
-
-  const PAL = { cream: [.93, .91, .88], sun: [1, .42, .17], peach: [1, .75, .55], blue: [.36, .55, 1], dim: [.55, .55, .62] };
-  const pick = () => { const r = Math.random(); return r < .5 ? PAL.cream : r < .7 ? PAL.peach : r < .85 ? PAL.sun : PAL.blue; };
-
-  // draw a shape on a 2D canvas, sample its filled pixels into particle targets (with the pixel's own color)
-  function sample(draw, W = 1000, H = 600) {
-    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-    draw(g, W, H);
-    const d = g.getImageData(0, 0, W, H).data, pts = [];
-    for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) { const k = (y * W + x) * 4; if (d[k + 3] > 120) pts.push(x, y, d[k] / 255, d[k + 1] / 255, d[k + 2] / 255); }
-    return { pts, W, H };
-  }
-  const rrect = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
-  const CREAM = '#ece9e2', SUN = '#ff6a2b', BLUE = '#5b8cff', PEACH = '#ffbf8c';
-  const DRAW = {
-    handled: (g, W, H) => { const gr = g.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, PEACH); gr.addColorStop(.5, CREAM); gr.addColorStop(1, SUN); g.fillStyle = gr; let fs = 300; g.font = `800 ${fs}px "Funnel Display", sans-serif`; fs *= Math.min(1, (W * .94) / g.measureText('HANDLED').width); g.font = `800 ${fs}px "Funnel Display", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('HANDLED', W / 2, H / 2); },
-    chat: g => { g.fillStyle = CREAM; rrect(g, 170, 110, 660, 320, 110); g.fill(); g.beginPath(); g.moveTo(260, 400); g.lineTo(220, 520); g.lineTo(380, 420); g.fill(); g.fillStyle = SUN; [380, 500, 620].forEach(x => { g.beginPath(); g.arc(x, 270, 42, 0, 7); g.fill(); }); },
-    doc: g => { g.fillStyle = CREAM; g.beginPath(); g.moveTo(320, 30); g.lineTo(600, 30); g.lineTo(690, 120); g.lineTo(690, 570); g.lineTo(320, 570); g.closePath(); g.fill(); g.fillStyle = BLUE; [[370, 150, 180], [370, 210, 260], [370, 270, 220], [370, 330, 250], [370, 390, 150]].forEach(([x, y, w]) => { rrect(g, x, y, w, 22, 11); g.fill(); }); g.fillStyle = SUN; g.beginPath(); g.arc(660, 480, 96, 0, 7); g.fill(); g.strokeStyle = CREAM; g.lineWidth = 26; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); g.moveTo(612, 482); g.lineTo(646, 516); g.lineTo(712, 446); g.stroke(); },
-    grid: g => { const cs = [CREAM, BLUE, CREAM, SUN, CREAM, BLUE, CREAM, BLUE, PEACH]; for (let k = 0; k < 9; k++) { g.fillStyle = cs[k]; rrect(g, 290 + (k % 3) * 150, 75 + Math.floor(k / 3) * 150, 125, 125, 26); g.fill(); } },
-    house: g => { g.fillStyle = CREAM; g.beginPath(); g.moveTo(500, 40); g.lineTo(790, 280); g.lineTo(730, 280); g.lineTo(730, 560); g.lineTo(270, 560); g.lineTo(270, 280); g.lineTo(210, 280); g.closePath(); g.fill(); g.fillStyle = SUN; rrect(g, 445, 380, 110, 180, 18); g.fill(); g.fillStyle = BLUE; rrect(g, 320, 320, 90, 90, 14); g.fill(); rrect(g, 590, 320, 90, 90, 14); g.fill(); },
-    path: g => { g.strokeStyle = CREAM; g.lineWidth = 16; g.lineCap = 'round'; g.beginPath(); for (let x = 60; x <= 940; x += 4) { const y = 300 + Math.sin((x - 60) / 880 * Math.PI * 2.5) * 70; x === 60 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); g.fillStyle = SUN; [100, 300, 500, 700, 900].forEach(x => { const y = 300 + Math.sin((x - 60) / 880 * Math.PI * 2.5) * 70; g.beginPath(); g.arc(x, y, 34, 0, 7); g.fill(); }); },
-    sun: g => { g.strokeStyle = 'rgba(91,140,255,.9)'; g.lineWidth = 8; [250, 330, 410].forEach(r => { g.beginPath(); g.arc(500, 420, r, Math.PI, 0); g.stroke(); }); const gr = g.createRadialGradient(450, 300, 20, 500, 420, 190); gr.addColorStop(0, '#ffd8b0'); gr.addColorStop(.55, SUN); gr.addColorStop(1, '#c4400f'); g.fillStyle = gr; g.beginPath(); g.arc(500, 420, 180, Math.PI, 0); g.fill(); g.fillStyle = CREAM; g.fillRect(0, 414, 1000, 12); },
-  };
-  const samples = {};
-  // [center x, center y, max width, max height] in world units; each shape is scaled to fit its box
-  const PLACE = d => ({
-    handled: d ? [0, .9, 12.5, 3.2] : [0, 2.1, 9, 2.2],
-    chat: d ? [3.5, -.1, 6.4, 4.8] : [0, 2.5, 9, 3.2], doc: d ? [3.5, -.1, 6.4, 5.2] : [0, 2.5, 9, 3.4], grid: d ? [3.5, -.1, 6.4, 4.8] : [0, 2.5, 9, 3.2], house: d ? [3.5, -.2, 6.4, 5] : [0, 2.5, 9, 3.3],
-    path: d ? [0, -2.2, 13.5, 2.4] : [0, 3.3, 9, 1.4], sun: d ? [0, 1.2, 12, 6.4] : [0, 2.5, 9, 3.4], ring: d ? [3.9, 0, 3] : [0, 2.6, 1.7],
-  });
-  const shapes = {};
-  let halfH = 1, halfW = 1;
-  function build() {
-    const P = PLACE(innerWidth > 760);
-    for (const name in DRAW) {
-      const { pts } = samples[name], n = pts.length / 5, [cx, cy, bw, bh] = P[name];
-      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
-      for (let k = 0; k < pts.length; k += 5) { const x = pts[k], y = pts[k + 1]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-      const sc = Math.min(Math.min(bw, halfW * 1.72) / (x1 - x0), bh / (y1 - y0)), mx0 = (x0 + x1) / 2, my0 = (y0 + y1) / 2;
-      const pos = new Float32Array(N * 3), c = new Float32Array(N * 3);
-      for (let i = 0; i < N; i++) {
-        const j = i * 3;
-        if (isStar(i)) { pos[j] = star[j]; pos[j + 1] = star[j + 1]; pos[j + 2] = star[j + 2]; c.set(PAL.dim, j); continue; }
-        const k = Math.floor(Math.random() * n) * 5;
-        pos[j] = cx + (pts[k] - mx0) * sc; pos[j + 1] = cy - (pts[k + 1] - my0) * sc; pos[j + 2] = (Math.random() - .5) * .9;
-        c[j] = pts[k + 2]; c[j + 1] = pts[k + 3]; c[j + 2] = pts[k + 4];
-      }
-      shapes[name] = { pos, col: c };
-    }
-    // chaos: a drifting swarm across the whole screen
-    { const base = new Float32Array(N * 3), c = new Float32Array(N * 3), pos = new Float32Array(N * 3);
-      for (let i = 0; i < N; i++) { const j = i * 3; if (isStar(i)) { base[j] = star[j]; base[j + 1] = star[j + 1]; base[j + 2] = star[j + 2]; c.set(PAL.dim, j); continue; }
-        base[j] = (Math.random() - .5) * halfW * 2.05; base[j + 1] = (Math.random() - .5) * halfH * 2.05; base[j + 2] = -5 + Math.random() * 8; c.set(pick(), j); }
-      shapes.chaos = { pos, col: c, dyn(t) { for (let i = 0; i < N; i++) { const j = i * 3, s = seed[i] * 6.28; pos[j] = base[j] + Math.sin(t * .23 + base[j + 1] * .35 + s) * .7; pos[j + 1] = base[j + 1] + Math.cos(t * .19 + base[j] * .3 + s) * .6; pos[j + 2] = base[j + 2] + Math.sin(t * .3 + s) * .5; } } }; }
-    // ring: an orbit of points that keeps turning
-    { const [cx, cy, R] = P.ring, th = new Float32Array(N), ph = new Float32Array(N), c = new Float32Array(N * 3), pos = new Float32Array(N * 3);
-      for (let i = 0; i < N; i++) { th[i] = Math.random() * 6.283; ph[i] = Math.random() * 6.283; c.set(isStar(i) ? PAL.dim : (Math.random() < .55 ? PAL.blue : Math.random() < .7 ? PAL.cream : PAL.sun), i * 3); }
-      shapes.ring = { pos, col: c, dyn(t) { const ct = Math.cos(1.05), st = Math.sin(1.05); for (let i = 0; i < N; i++) { const j = i * 3; if (isStar(i)) { pos[j] = star[j]; pos[j + 1] = star[j + 1]; pos[j + 2] = star[j + 2]; continue; }
-        const a = th[i] + t * .18, rr = R + Math.cos(ph[i]) * .38 * (1 + seed[i]), x = Math.cos(a) * rr, z = Math.sin(a) * rr, y = Math.sin(ph[i]) * .38;
-        pos[j] = cx + x; pos[j + 1] = cy + y * ct - z * st * .45; pos[j + 2] = y * st + z * ct; } } }; }
-  }
-  function size() {
-    const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
-    halfH = cam.position.z * Math.tan(20 * Math.PI / 180); halfW = halfH * cam.aspect;
-    mat.uniforms.uScale.value = Math.min(1.25, Math.max(.75, h / 900));
-  }
-
-  /* scroll → which two shapes, and how far between them */
-  const secs = $$('[data-shape]'), seq = secs.map(s => s.dataset.shape);
-  let centers = [];
-  const measure = () => { centers = secs.map(s => { const r = s.getBoundingClientRect(); return r.top + scrollY + r.height / 2; }); };
-
-  const ptr = { x: 0, y: 0, tx: 0, ty: 0, on: false };
-  addEventListener('pointermove', e => { ptr.tx = e.clientX / innerWidth * 2 - 1; ptr.ty = e.clientY / innerHeight * 2 - 1; ptr.on = true; }, { passive: true });
-  document.addEventListener('pointerleave', () => ptr.on = false);
-
-  let gathered = true, vel = 0;
-  const clock = new T.Clock();
-  function frame() {
-    const t = clock.getElapsedTime(); mat.uniforms.uTime.value = t;
-    ptr.x += (ptr.tx - ptr.x) * .08; ptr.y += (ptr.ty - ptr.y) * .08;
-    vel += (Math.min(60, Math.abs(lenis.velocity)) - vel) * .1;
-    const [k, f] = shapeAt(centers, scrollY + innerHeight / 2), A = shapes[seq[k]], B = shapes[seq[k + 1]];
-    if (A.dyn) A.dyn(t); if (B.dyn && B !== A) B.dyn(t);
-    const amp = .02 + vel * .006, mx = ptr.x * halfW, my = -ptr.y * halfH, R = 1.5;
-    const ap = A.pos, bp = B.pos, ac = A.col, bc = B.col;
-    for (let i = 0; i < N; i++) {
-      const j = i * 3, s = seed[i];
-      let tx, ty, tz;
-      if (gathered) { tx = (s - .5) * .5; ty = (delay[i] - .17) * 1.4; tz = 0; }
-      else {
-        const e = smooth(clamp((f - delay[i]) / .65)), bulge = Math.sin(e * Math.PI);
-        tx = ap[j] + (bp[j] - ap[j]) * e + Math.sin(t * 1.7 + s * 40) * amp + bulge * (s - .5) * 2.2;
-        ty = ap[j + 1] + (bp[j + 1] - ap[j + 1]) * e + Math.cos(t * 1.3 + s * 33) * amp;
-        tz = ap[j + 2] + (bp[j + 2] - ap[j + 2]) * e + bulge * (delay[i] - .17) * 16;
-        col[j] = ac[j] + (bc[j] - ac[j]) * e; col[j + 1] = ac[j + 1] + (bc[j + 1] - ac[j + 1]) * e; col[j + 2] = ac[j + 2] + (bc[j + 2] - ac[j + 2]) * e;
-      }
-      let x = cur[j] + (tx - cur[j]) * .12, y = cur[j + 1] + (ty - cur[j + 1]) * .12;
-      cur[j + 2] += (tz - cur[j + 2]) * .12;
-      if (ptr.on && !isStar(i)) { const dx = x - mx, dy = y - my, d2 = dx * dx + dy * dy; if (d2 < R * R) { const q = (1 - Math.sqrt(d2) / R) * .32; x += dx * q; y += dy * q; } }
-      cur[j] = x; cur[j + 1] = y;
-    }
-    geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true;
-    const spin = Math.sin(f * Math.PI) * .55 * (k % 2 ? -1 : 1);
-    cloud.rotation.y += ((ptr.x * .16 + spin) - cloud.rotation.y) * .08;
-    cloud.rotation.x += ((ptr.y * .07) - cloud.rotation.x) * .08;
-    cam.position.z = 14 + vel * .02;
-    renderer.render(scene, cam);
-  }
-
-  /* ===================== copy motion ===================== */
-  // split headings into letters, keeping words intact
-  $$('.kin').forEach(h => {
-    const walk = node => [...node.childNodes].forEach(n => {
-      if (n.nodeType === 3) {
-        const frag = document.createDocumentFragment();
-        n.textContent.split(/(\s+)/).forEach(part => {
-          if (!part) return;
-          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
-          const w = document.createElement('span'); w.className = 'w';
-          [...part].forEach(ch => { const c = document.createElement('span'); c.className = 'c'; c.textContent = ch; w.appendChild(c); });
-          frag.appendChild(w);
-        });
-        n.replaceWith(frag);
-      } else walk(n);
-    });
-    h.setAttribute('aria-label', h.textContent); walk(h);
-  });
-  $$('.kin:not(.hero-h)').forEach(h => gsap.from($$('.c', h), { yPercent: 120, rotationX: -95, opacity: 0, ease: 'power2.out', stagger: .025, scrollTrigger: { trigger: h, start: 'top 92%', end: 'top 55%', scrub: .8 } }));
-  // hero words blow apart as the particles take over
-  $$('.hero-h .w').forEach(w => gsap.to(w, { x: () => (Math.random() - .5) * 500, y: () => -120 - Math.random() * 300, rotation: () => (Math.random() - .5) * 60, opacity: 0, filter: 'blur(10px)', ease: 'power1.in', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom 30%', scrub: true } }));
-  gsap.to('.hero .lede, .hero .ctas, .hero .eyebrow, .hint', { y: -60, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: '45% top', scrub: true } });
-  $$('.card, .case, .form-card').forEach(el => gsap.from(el, { y: 80, rotationX: -18, transformPerspective: 900, opacity: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%', toggleActions: 'play none none reverse' } }));
-  gsap.from('.statement p', { opacity: 0, y: 40, filter: 'blur(8px)', ease: 'none', scrollTrigger: { trigger: '.statement', start: 'top 40%', end: 'top 0%', scrub: true } });
-  gsap.from('.step', { y: 50, opacity: 0, stagger: .12, duration: .9, ease: 'expo.out', scrollTrigger: { trigger: '.steps', start: 'top 85%' } });
-  gsap.from('.cta .row > *', { y: 30, opacity: 0, duration: .9, ease: 'expo.out', scrollTrigger: { trigger: '.cta .row', start: 'top 92%' } });
-  gsap.from('.brief .lead, .brief .mail', { y: 30, opacity: 0, stagger: .1, duration: .9, ease: 'expo.out', scrollTrigger: { trigger: '.brief', start: 'top 75%' } });
-  gsap.from('.wordmark', { yPercent: 60, opacity: 0, ease: 'none', scrollTrigger: { trigger: 'footer', start: 'top bottom', end: 'bottom bottom', scrub: true } });
-  const nav = $('.nav');
-  ScrollTrigger.create({ start: 0, end: 'max', onUpdate: s => nav.classList.toggle('hide', s.direction === 1 && s.scroll() > 300) });
-
-  if (!matchMedia('(pointer:fine)').matches) $('.hint').innerHTML = '<i></i>Scroll and watch them land.';
-  else {
-    const ring = $('.cursor'), cx = gsap.quickTo(ring, 'x', { duration: .35, ease: 'power3' }), cy = gsap.quickTo(ring, 'y', { duration: .35, ease: 'power3' });
-    addEventListener('mousemove', e => { cx(e.clientX); cy(e.clientY); });
-    $$('a, button, input, textarea').forEach(el => { el.addEventListener('mouseenter', () => gsap.to(ring, { scale: 1.8, borderColor: '#ff6a2b', duration: .3 })); el.addEventListener('mouseleave', () => gsap.to(ring, { scale: 1, borderColor: 'rgba(236,233,226,.6)', duration: .3 })); });
-  }
-
-  /* ===================== boot ===================== */
-  const fonts = Promise.race([document.fonts.load('800 236px "Funnel Display"'), new Promise(r => setTimeout(r, 1800))]).catch(() => {});
-  const n = { v: 0 }, ldn = $('#ldn');
-  gsap.set('.hero-h .c', { yPercent: 110, opacity: 0 });
-  gsap.set('.hero .eyebrow, .hero .lede, .hero .ctas, .nav .wrap > *, .hint', { opacity: 0, y: 24 });
-  const ld = gsap.timeline({ paused: true })
-    .to(n, { v: 100, duration: 2.2, ease: 'power2.inOut', onUpdate: () => ldn.textContent = String(Math.round(n.v)).padStart(2, '0') }, 0)
-    .from('#loader .ring', { scale: 0, transformOrigin: '50% 50%', opacity: 0, stagger: .15, duration: 1, ease: 'expo.out' }, .1)
-    .from('#loader .hz', { scaleX: 0, transformOrigin: '50% 50%', duration: 1, ease: 'expo.inOut' }, .2)
-    .fromTo('#loader .lsun', { attr: { cy: 60 } }, { attr: { cy: 0 }, duration: 1.6, ease: 'power3.out' }, .5)
-    .to('#loader svg', { scale: .2, opacity: 0, duration: .6, ease: 'power3.in' }, 2.35)
-    .to('#loader .cap, #loader .n', { opacity: 0, duration: .4 }, 2.35)
-    .add(() => { gathered = false; }, 2.75)
-    .to('#loader', { backgroundColor: 'rgba(5,7,13,0)', duration: .9, ease: 'power2.out' }, 2.75)
-    .add(() => { $('#loader').remove(); unlock(); measure(); ScrollTrigger.refresh(); }, 3.6)
-    .to('.nav .wrap > *', { opacity: 1, y: 0, stagger: .06, duration: .8, ease: 'expo.out' }, 3.0)
-    .to('.hero .eyebrow', { opacity: 1, y: 0, duration: .8, ease: 'expo.out' }, 3.0)
-    .to('.hero-h .c', { yPercent: 0, opacity: 1, stagger: .022, duration: 1.1, ease: 'expo.out' }, 3.05)
-    .to('.hero .lede, .hero .ctas, .hint', { opacity: 1, y: 0, stagger: .08, duration: .9, ease: 'expo.out' }, 3.5);
-  fonts.then(() => {
-    for (const k in DRAW) samples[k] = k === 'handled' ? sample(DRAW[k], 1400, 420) : sample(DRAW[k]);
-    size(); build(); measure();
-    gsap.ticker.add(frame);
-    ld.play();
-  });
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { size(); build(); measure(); }, 150); });
-  ScrollTrigger.addEventListener('refresh', measure);
+  dock.addEventListener('pointerleave', () => dks.forEach(b => b.style.setProperty('--m', 1)));
 }
+
+/* wallpaper drifts a little with the cursor */
+const wp = $('#wallpaper');
+if (!reduced) addEventListener('pointermove', e => {
+  wp.style.setProperty('--px', (e.clientX / innerWidth - .5).toFixed(3));
+  wp.style.setProperty('--py', (e.clientY / innerHeight - .5).toFixed(3));
+});
+
+/* clock in Fort Worth time */
+const clock = $('#clock');
+const tick = () => { try { clock.textContent = new Date().toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }).replace(',', ''); } catch { clock.textContent = ''; } };
+tick(); setInterval(tick, 20000);
+
+/* boot, then open the welcome window */
+const boot = $('#boot');
+let seen = false; try { seen = sessionStorage.getItem('booted') === '1'; sessionStorage.setItem('booted', '1'); } catch { /* storage off */ }
+const start = () => { boot.classList.add('gone'); document.body.classList.add('ready'); setTimeout(() => boot.remove(), 600); openWin(location.hash.slice(1) in pages ? location.hash.slice(1) : 'about'); };
+if (reduced || seen) start();
+else { requestAnimationFrame(() => $('#boot-fill').style.width = '100%'); setTimeout(start, 1300); }
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h in pages) openWin(h); });
